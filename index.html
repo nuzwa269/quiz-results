@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>مقابلہ نتیجہ — مقیاس الادب</title>
+  <meta name="theme-color" content="#1C5C4A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="head">
+      <img src="logo.jpg" alt="" class="logo" />
+      <div>
+        <div class="title" id="title"></div>
+        <div class="sub" id="sub"></div>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="questions" class="on">سوالات</button>
+      <button data-tab="results">نتیجہ</button>
+      <button data-tab="settings">ترتیبات</button>
+    </nav>
+
+    <div id="toast" class="toast" hidden></div>
+    <main id="view"></main>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="match.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
