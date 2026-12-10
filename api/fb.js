@@ -1,12 +1,14 @@
-// Vercel سرور فنکشن: فیس بک Graph API سے پیج کی پوسٹس اور کمنٹس لاتا ہے۔
-// ٹوکن صرف سرور پر رہتا ہے (Vercel کے Environment Variables میں)، براؤزر تک نہیں جاتا۔
+// Vercel serverless function: reads the Page's posts and comments from the Facebook Graph API.
+// The token stays on the server (Vercel Environment Variables) and never reaches the browser.
 //
-// ضروری Environment Variables:
-//   FB_PAGE_ID       پیج کی ID
-//   FB_PAGE_TOKEN    پیج کا ٹوکن (pages_read_engagement + pages_read_user_content)
-//   APP_PASSWORD     ایپ کا پاس ورڈ، تاکہ کوئی اور اس فنکشن کو استعمال نہ کر سکے
-// اختیاری:
-//   FB_API_VERSION   مثلاً v24.0
+// Required Environment Variables:
+//   FB_PAGE_ID       Page id
+//   FB_PAGE_TOKEN    Page access token (pages_read_engagement + pages_read_user_content)
+//   APP_PASSWORD     App password, so nobody else can use this function
+// Optional:
+//   FB_API_VERSION   e.g. v24.0
+//
+// Errors are returned as { error: English text, error_ur: Urdu text }.
 
 const GRAPH = "https://graph.facebook.com";
 
@@ -30,7 +32,7 @@ async function fetchJson(url) {
   return body;
 }
 
-// تمام صفحات (paging) اکٹھے کرتا ہے
+// Follow paging links and collect all results
 async function collect(first, maxPages = 50) {
   const all = [...(first.data || [])];
   let next = first.paging && first.paging.next;
@@ -49,10 +51,10 @@ module.exports = async function handler(req, res) {
   const { APP_PASSWORD, FB_PAGE_ID, FB_PAGE_TOKEN } = process.env;
 
   if (!APP_PASSWORD || !FB_PAGE_ID || !FB_PAGE_TOKEN) {
-    return res.status(500).json({ error: "سرور پر FB_PAGE_ID، FB_PAGE_TOKEN یا APP_PASSWORD سیٹ نہیں ہے" });
+    return res.status(500).json({ error: "FB_PAGE_ID, FB_PAGE_TOKEN or APP_PASSWORD is not set on the server", error_ur: "سرور پر FB_PAGE_ID، FB_PAGE_TOKEN یا APP_PASSWORD سیٹ نہیں ہے" });
   }
   if (req.headers["x-app-key"] !== APP_PASSWORD) {
-    return res.status(401).json({ error: "پاس ورڈ درست نہیں" });
+    return res.status(401).json({ error: "Wrong password", error_ur: "پاس ورڈ درست نہیں" });
   }
 
   const action = req.query.action;
@@ -73,7 +75,7 @@ module.exports = async function handler(req, res) {
 
     if (action === "comments") {
       const post = String(req.query.post || "");
-      if (!/^[0-9_]+$/.test(post)) return res.status(400).json({ error: "پوسٹ ID درست نہیں" });
+      if (!/^[0-9_]+$/.test(post)) return res.status(400).json({ error: "Invalid post id", error_ur: "پوسٹ ID درست نہیں" });
       const first = await graphGet(`${post}/comments`, {
         fields: "id,message,created_time,from{id,name},parent{id}",
         filter: "stream",
@@ -82,7 +84,7 @@ module.exports = async function handler(req, res) {
       });
       const raw = await collect(first, 100);
       const comments = raw
-        .filter((c) => !(c.from && c.from.id === FB_PAGE_ID)) // پیج کے اپنے کمنٹس نکال دیں
+        .filter((c) => !(c.from && c.from.id === FB_PAGE_ID)) // skip the Page's own comments
         .map((c) => ({
           cid: c.id,
           uid: c.from ? c.from.id : null,
@@ -95,8 +97,8 @@ module.exports = async function handler(req, res) {
       return res.json({ comments, missingNames });
     }
 
-    return res.status(400).json({ error: "نامعلوم action" });
+    return res.status(400).json({ error: "Unknown action", error_ur: "نامعلوم action" });
   } catch (err) {
-    return res.status(502).json({ error: `فیس بک: ${err.message}`, code: err.code || null });
+    return res.status(502).json({ error: `Facebook: ${err.message}`, error_ur: `فیس بک: ${err.message}`, code: err.code || null });
   }
 };

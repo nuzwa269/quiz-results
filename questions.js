@@ -1,4 +1,4 @@
-// خودکار بنی ہوئی فائل — scripts/build-data.js سے دوبارہ بنائیں
+// Generated file - rebuild with: node scripts/build-data.js
 window.QUIZ = {
  "title": "مقیاس الادب — انعامی سلسلہ سوالات",
  "questions": [

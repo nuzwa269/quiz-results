@@ -102,6 +102,18 @@ label.lbl { display: block; font-size: 13px; font-weight: 700; color: var(--navy
 .empty { text-align: center; color: var(--muted); padding: 24px 0; font-size: 13px; }
 hr.sep { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
 
+/* English (left-to-right) */
+body.en { --font: "Segoe UI", Tahoma, Roboto, "Noto Nastaliq Urdu", sans-serif; line-height: 1.5; }
+body.en .title { line-height: 1.4; }
+body.en .btn, body.en .tabs button { padding-top: 6px; padding-bottom: 6px; }
+body.en .btn.sm { padding-top: 4px; padding-bottom: 4px; }
+body.en input[type=text], body.en input[type=password], body.en input[type=number], body.en select, body.en textarea { padding: 7px 10px; }
+body.en textarea, body.en .help { line-height: 1.6; }
+.help ol { padding-right: 0; padding-inline-start: 18px; }
+#langBtn { flex: 0 0 auto; }
+/* Urdu content keeps its own direction inside the English layout, and vice versa */
+.qtext, .cm .text, .cm .name, .rank .nm, .title { unicode-bidi: plaintext; text-align: start; }
+
 @media (max-width: 480px) {
   #app { padding: 10px 12px 60px; }
   .title { font-size: 16px; }
